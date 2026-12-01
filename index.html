@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>DLC → ALC → LO → LI Search</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f3f5fb;--white:#fff;--s2:#edf0f8;
+  --bd:#e0e4f0;--bd2:#c9cfe0;
+  --blue:#2563eb;--blue-lt:#eff4ff;
+  --orange:#ea580c;--org-lt:#fff7ed;
+  --green:#16a34a;--grn-lt:#f0fdf4;
+  --teal:#0d9488;--teal-lt:#f0fdfa;
+  --violet:#7c3aed;--vio-lt:#f5f3ff;
+  --indigo:#4f46e5;--ind-lt:#eef2ff;
+  --li-blue:#1d4ed8;--li-lt:#eff6ff;
+  --tx:#111827;--tx2:#374151;--mu:#6b7280;--mu2:#9ca3af;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 14px rgba(0,0,0,.09);
+  --fh:'Syne',sans-serif;--fb:'Inter',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:var(--fb);min-height:100vh}
+.topbar{background:var(--white);border-bottom:1px solid var(--bd);height:52px;padding:0 1.5rem;display:flex;align-items:center;gap:.8rem;box-shadow:var(--sh);position:sticky;top:0;z-index:100}
+.tb-badge{background:var(--blue);color:#fff;font-family:var(--fh);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:.22rem .55rem;border-radius:4px}
+.tb-div{color:var(--bd2)}
+.tb-crumb{font-size:.71rem;color:var(--mu);display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+.tb-crumb .a{color:var(--blue);font-weight:700}
+.pg-hdr{max-width:1200px;margin:0 auto;padding:1.8rem 1.5rem 0}
+.pg-hdr h1{font-family:var(--fh);font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;line-height:1.1;margin-bottom:.25rem}
+.pg-hdr h1 em{font-style:normal;color:var(--blue)}
+.pg-hdr p{color:var(--mu);font-size:.82rem}
+main{max-width:1200px;margin:1.4rem auto;padding:0 1.5rem 3rem;display:grid;grid-template-columns:1fr 292px;gap:1.2rem;align-items:start}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--white);border:1px solid var(--bd);border-radius:11px;box-shadow:var(--sh);overflow:hidden;margin-bottom:1.1rem}
+.ch{padding:.72rem 1.2rem;border-bottom:1px solid var(--bd);background:var(--s2);display:flex;align-items:center;gap:.5rem}
+.ch-dot{width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.ch-title{font-family:var(--fh);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.sw{padding:1rem 1.1rem;display:flex;gap:.65rem;flex-wrap:wrap}
+.si{flex:1;position:relative;min-width:180px}
+.si-ico{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--mu2);pointer-events:none;font-size:.9rem}
+#q{width:100%;background:var(--bg);border:1.5px solid var(--bd2);border-radius:7px;color:var(--tx);font-family:var(--fb);font-size:.87rem;padding:.68rem .9rem .68rem 2.4rem;outline:none;transition:border-color .2s,box-shadow .2s}
+#q:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1);background:var(--white)}
+#q::placeholder{color:var(--mu2)}
+.btn{background:var(--blue);color:#fff;border:none;border-radius:7px;font-family:var(--fh);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;padding:.68rem 1.25rem;cursor:pointer;box-shadow:0 2px 7px rgba(37,99,235,.22);transition:background .15s,transform .1s,box-shadow .15s}
+.btn:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,99,235,.28)}
+.btn:active{transform:none}
+.btn-g{background:var(--white);color:var(--mu);border:1.5px solid var(--bd2);box-shadow:none}
+.btn-g:hover{background:var(--s2);color:var(--tx2);transform:none;box-shadow:none}
+.chips{padding:0 1.1rem .9rem;display:flex;gap:.4rem;flex-wrap:wrap}
+.chip{background:var(--white);border:1.5px solid var(--bd2);border-radius:100px;color:var(--mu);font-size:.69rem;font-weight:500;padding:.24rem .75rem;cursor:pointer;transition:all .13s;white-space:nowrap}
+.chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-lt)}
+#res{padding:1rem;min-height:240px}
+.es{text-align:center;padding:2.5rem 1rem;color:var(--mu)}
+.es .ei{font-size:1.9rem;margin-bottom:.6rem;opacity:.35}
+.es p{font-size:.82rem;line-height:1.7}
+.nr{text-align:center;padding:2rem 1rem;color:var(--mu)}
+.nr .ni{font-size:1.7rem;margin-bottom:.55rem}
+.nr p{font-size:.79rem;line-height:1.7}
+.rm{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;padding-bottom:.65rem;border-bottom:1px solid var(--bd)}
+.rc{font-size:.71rem;color:var(--mu)}
+.rc strong{color:var(--blue);font-weight:600}
+.vt{display:flex;gap:.28rem}
+.vb{background:var(--white);border:1.5px solid var(--bd2);border-radius:5px;color:var(--mu);font-size:.67rem;font-family:var(--fb);font-weight:500;padding:.26rem .6rem;cursor:pointer;transition:all .13s}
+.vb.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dc{border:1.5px solid var(--bd);border-radius:9px;margin-bottom:.75rem;overflow:hidden;animation:fu .2s ease both}
+.dc:hover{box-shadow:var(--sh2)}
+@keyframes fu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.dh{padding:.75rem .95rem;background:var(--s2);border-bottom:1.5px solid var(--bd);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.dh:hover{background:#e4eaf5}
+.dl{display:flex;align-items:center;gap:.55rem}
+.di{width:28px;height:28px;border-radius:6px;background:var(--blue-lt);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.dn{font-family:var(--fh);font-size:.88rem;font-weight:700;color:var(--blue)}
+.dv{color:var(--mu2);font-size:.72rem;transition:transform .2s;flex-shrink:0}
+.dc.open .dv{transform:rotate(90deg)}
+.db{display:none;padding:.75rem;background:var(--white)}
+.dc.open .db{display:block}
+.as{border:1px solid var(--bd);border-radius:7px;margin-bottom:.6rem;overflow:hidden}
+.ah{background:var(--org-lt);padding:.48rem .8rem;border-bottom:1px solid #fed7aa;display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+.ab{font-size:.56rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);background:#ffedd5;border:1px solid #fed7aa;border-radius:3px;padding:.09rem .36rem;flex-shrink:0}
+.an{font-family:var(--fh);font-weight:700;color:var(--orange);font-size:.82rem}
+.ip{display:inline-flex;align-items:center;gap:.3rem;margin-left:auto;background:var(--vio-lt);border:1px solid #ddd6fe;border-radius:100px;padding:.12rem .5rem;font-size:.63rem;color:var(--violet);white-space:nowrap;flex-shrink:0}
+.lr{padding:.58rem .8rem;border-bottom:1px solid var(--bd);background:var(--white)}
+.lr:last-child{border-bottom:none}
+.lo-top{display:flex;align-items:center;gap:.42rem;margin-bottom:.38rem;flex-wrap:wrap}
+.lb{font-size:.56rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);background:var(--grn-lt);border:1px solid #bbf7d0;border-radius:3px;padding:.09rem .36rem;flex-shrink:0}
+.ln{font-size:.79rem;font-weight:600;color:var(--tx2)}
+.skp{display:inline-flex;align-items:center;gap:.26rem;background:var(--teal-lt);border:1px solid #99f6e4;border-radius:100px;padding:.11rem .48rem;font-size:.61rem;color:var(--teal);font-weight:600;white-space:nowrap;flex-shrink:0}
+.ll{display:flex;flex-wrap:wrap;gap:.3rem}
+.li-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:.15rem}
+.lt2{background:var(--li-lt);border:1px solid #bfdbfe;border-radius:5px;color:var(--li-blue);font-size:.69rem;font-weight:500;padding:.19rem .5rem;cursor:pointer;transition:all .12s;white-space:nowrap}
+.lt2:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cir-lbl{font-size:.58rem;color:var(--mu2);font-weight:500;text-align:center;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.det{border:1.5px solid var(--bd);border-radius:9px;padding:.85rem 1rem;margin-bottom:.65rem;background:var(--white);animation:fu .2s ease both;position:relative;overflow:hidden}
+.det::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--blue),var(--violet))}
+.det-n{font-family:var(--fh);font-size:.95rem;font-weight:700;color:var(--tx);margin-bottom:.45rem}
+.det-b{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.38rem}
+.det-bd{background:var(--s2);border:1px solid var(--bd2);border-radius:5px;padding:.18rem .55rem;font-size:.67rem;display:flex;gap:.3rem;align-items:center}
+.det-bd .l{color:var(--mu);font-weight:500}
+.det-bd .v{color:var(--tx2);font-weight:600}
+.det-sk{background:var(--teal-lt);border:1px solid #99f6e4;border-radius:5px;padding:.18rem .55rem;font-size:.67rem;color:var(--teal);font-weight:600}
+.det-cir{background:var(--ind-lt);border:1px solid #c7d2fe;border-radius:5px;padding:.18rem .55rem;font-size:.67rem;color:var(--indigo);font-weight:600}
+.det-i{display:flex;align-items:center;gap:.5rem;padding-top:.42rem;margin-top:.42rem;border-top:1px solid var(--bd);font-size:.71rem}
+.det-i .n{color:var(--tx2);font-weight:600}
+.det-i .ph{color:var(--blue)}
+/* Data source card - updated for embedded data */
+.ds-card{background:var(--white);border:1px solid var(--bd);border-radius:11px;box-shadow:var(--sh);overflow:hidden;margin-bottom:1.1rem}
+.ds-status{padding:.85rem 1.1rem;display:flex;align-items:center;gap:.65rem}
+.ds-icon{width:36px;height:36px;border-radius:8px;background:var(--grn-lt);border:1px solid #bbf7d0;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.ds-info{flex:1}
+.ds-name{font-size:.82rem;font-weight:600;color:var(--tx);margin-bottom:.1rem}
+.ds-meta{font-size:.7rem;color:var(--mu)}
+.ds-badge{background:var(--grn-lt);border:1px solid #bbf7d0;color:var(--green);font-size:.62rem;font-weight:700;padding:.18rem .5rem;border-radius:100px;letter-spacing:.04em;white-space:nowrap}
+/* optional override upload */
+.upload-override{margin:.6rem 1rem 1rem;border:2px dashed var(--bd2);border-radius:8px;padding:.9rem;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative;font-size:.72rem;color:var(--mu)}
+.upload-override:hover{border-color:var(--blue);background:var(--blue-lt);color:var(--blue)}
+.upload-override input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.sg{padding:.9rem;display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.sc{background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:.7rem .6rem;text-align:center}
+.sn{font-family:var(--fh);font-size:1.45rem;font-weight:800;color:var(--blue);line-height:1}
+.sl{font-size:.57rem;color:var(--mu);text-transform:uppercase;letter-spacing:.1em;margin-top:.25rem;font-weight:600}
+.leg{padding:.7rem .95rem;border-top:1px solid var(--bd);background:var(--s2);display:flex;flex-direction:column;gap:.35rem}
+.leg-r{display:flex;align-items:center;gap:.45rem;font-size:.66rem;color:var(--mu)}
+.leg-sw{width:26px;height:13px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.52rem;font-weight:700;color:#fff;flex-shrink:0}
+mark{background:#fef08a;color:#713f12;border-radius:3px;padding:0 2px}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="tb-badge">Search</span>
+  <span class="tb-div">|</span>
+  <div class="tb-crumb">
+    <span>DLC</span><span class="a">→</span>
+    <span>ALC</span><span class="a">→</span>
+    <span>LO</span><span class="a">→</span>
+    <span>Seva Kendra</span><span class="a">→</span>
+    <span>Circle</span><span class="a">→</span>
+    <span>LI</span>
+  </div>
+</div>
+
+<div class="pg-hdr">
+  <h1>Hierarchy <em>Search Tool</em></h1>
+  <p>Search by DLC · ALC · LO · Seva Kendra · Circle · LI · Incharge name or phone</p>
+</div>
+
+<main>
+  <div>
+    <div class="card">
+      <div class="ch"><div class="ch-dot"></div><span class="ch-title">Search</span></div>
+      <div class="sw">
+        <div class="si">
+          <span class="si-ico">🔎</span>
+          <input id="q" type="text" placeholder="Search by any field — city, code, circle, incharge…" autocomplete="off"/>
+        </div>
+        <button class="btn" onclick="doSearch()">Search</button>
+        <button class="btn btn-g" onclick="clearQ()">Clear</button>
+      </div>
+      <div class="chips" id="chips">
+        <span class="chip" onclick="doAll()">📋 Show All</span>
+        <span class="chip" onclick="doStats()">📊 Statistics</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ch-dot"></div><span class="ch-title">Results</span></div>
+      <div id="res"><div class="es"><div class="ei">🗂️</div><p>Loading data…</p></div></div>
+    </div>
+  </div>
+
+  <div>
+    <!-- Data source card — shows embedded data status -->
+    <div class="ds-card">
+      <div class="ch"><div class="ch-dot"></div><span class="ch-title">Data Source</span></div>
+      <div class="ds-status">
+        <div class="ds-icon">✅</div>
+        <div class="ds-info">
+          <div class="ds-name">Mappings_-_DLC_ALC_LO_LI.xlsx</div>
+          <div class="ds-meta" id="ds-meta">230 rows · pre-loaded</div>
+        </div>
+        <span class="ds-badge">LIVE</span>
+      </div>
+      <div class="upload-override" id="uw">
+        <input type="file" id="fi" accept=".xlsx,.xls" onchange="loadFile(this.files[0])"/>
+        🔄 Upload new version to refresh data
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ch-dot"></div><span class="ch-title">Statistics</span></div>
+      <div class="sg">
+        <div class="sc"><div class="sn" id="sDLC">—</div><div class="sl">DLCs</div></div>
+        <div class="sc"><div class="sn" id="sALC">—</div><div class="sl">ALCs</div></div>
+        <div class="sc"><div class="sn" id="sLO">—</div><div class="sl">LOs</div></div>
+        <div class="sc"><div class="sn" id="sSK">—</div><div class="sl">Seva Kendras</div></div>
+        <div class="sc"><div class="sn" id="sCIR">—</div><div class="sl">Circles</div></div>
+        <div class="sc"><div class="sn" id="sLI">—</div><div class="sl">LIs</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ch-dot"></div><span class="ch-title">Legend</span></div>
+      <div class="leg">
+        <div class="leg-r"><div class="leg-sw" style="background:#2563eb">DLC</div><span><b style="color:#2563eb">DLC</b> — District Level Coordinator</span></div>
+        <div class="leg-r"><div class="leg-sw" style="background:#ea580c">ALC</div><span><b style="color:#ea580c">ALC</b> — Area Level · Incharge shown here</span></div>
+        <div class="leg-r"><div class="leg-sw" style="background:#16a34a">LO</div><span><b style="color:#16a34a">LO</b> — Local Officer</span></div>
+        <div class="leg-r"><div class="leg-sw" style="background:#0d9488">SK</div><span><b style="color:#0d9488">Seva Kendra</b> — shown on LO row</span></div>
+        <div class="leg-r"><div class="leg-sw" style="background:#4f46e5">CIR</div><span><b style="color:#4f46e5">Circle</b> — shown under each LI tag</span></div>
+        <div class="leg-r"><div class="leg-sw" style="background:#1d4ed8">LI</div><span><b style="color:#1d4ed8">LI</b> — Local Institution (click to search)</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+'use strict';
+
+// ── EMBEDDED DATA (pre-loaded from Mappings_-_DLC_ALC_LO_LI.xlsx) ──
+// No upload needed. Data is baked in at build time.
+// To refresh: upload a new Excel file using the "Upload new version" button.
+const EMBEDDED = [{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO1@Bng","SK":"Makali","CIR":"Circle 1","LI":"LIBng@1","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO1@Bng","SK":"Makali","CIR":"Circle 10","LI":"LIBng@10","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO1@Bng","SK":"Makali","CIR":"Circle 2","LI":"LIBng@2","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO1@Bng","SK":"Makali","CIR":"Circle 25","LI":"LIBng@25","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO1@Bng","SK":"Makali","CIR":"Circle 27","LI":"LIBng@27","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO1@Bng","SK":"Makali","CIR":"Circle 30","LI":"LIBng@30","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO1@Bng","SK":"Makali","CIR":"Circle 45","LI":"LIBng@45","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO1@Bng","SK":"Makali","CIR":"Circle 47","LI":"LIBng@47","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Madhugiri","SK":"Madhugiri","CIR":"Madhugiri","LI":"LIMadhudiri@1","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Madhugiri","SK":"Madhugiri","CIR":"Pavagada","LI":"LIPavagada@3","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Madhugiri","SK":"Madhugiri","CIR":"Sira","LI":"LISira@2","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Ramanagar","SK":"Ramanagar","CIR":"Channapatna","LI":"LIChannapatna@3","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Ramanagar","SK":"Ramanagar","CIR":"Kanakapura","LI":"LIKanakapura@2","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Ramanagar","SK":"Ramanagar","CIR":"Magadi","LI":"LIMagadi@4","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Ramanagar","SK":"Ramanagar","CIR":"Ramangara","LI":"LIRamanagara@1","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Tumkur","SK":"Tumkur","CIR":"CN Hally","LI":"LICNHally@7","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Tumkur","SK":"Tumkur","CIR":"Gubbi","LI":"LIGubbi@5","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Tumkur","SK":"Tumkur","CIR":"Kunigal","LI":"LIKunigal@4","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Tumkur","SK":"Tumkur","CIR":"Tiptur","LI":"LITiptur@3","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Tumkur","SK":"Tumkur","CIR":"Tumkur 1","LI":"LITumkur@1","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Tumkur","SK":"Tumkur","CIR":"Tumkur 2","LI":"LITumkur@2","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@1","LO":"LO@Tumkur","SK":"Tumkur","CIR":"Turvekere","LI":"LITurvekere@6","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO2@Bng","SK":"Kengeri","CIR":"Circle 12","LI":"LIBng@12","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO2@Bng","SK":"Kengeri","CIR":"Circle 26","LI":"LIBng@26","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO2@Bng","SK":"Kengeri","CIR":"Circle 28","LI":"LIBng@28","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO2@Bng","SK":"Kengeri","CIR":"Circle 33","LI":"LIBng@33","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO2@Bng","SK":"Kengeri","CIR":"Circle 34","LI":"LIBng@34","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO2@Bng","SK":"Kengeri","CIR":"Circle 39","LI":"LIBng@39","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO2@Bng","SK":"Kengeri","CIR":"Circle 48","LI":"LIBng@48","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO2@Bng","SK":"Kengeri","CIR":"Circle 49","LI":"LIBng@49","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO5@Bng","SK":"RT Nagar","CIR":"Circle 16","LI":"LIBng@16","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO5@Bng","SK":"RT Nagar","CIR":"Circle 24","LI":"LIBng@24","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO5@Bng","SK":"RT Nagar","CIR":"Circle 3","LI":"LIBng@3","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO5@Bng","SK":"RT Nagar","CIR":"Circle 31","LI":"LIBng@31","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO5@Bng","SK":"RT Nagar","CIR":"Circle 40","LI":"LIBng@40","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO5@Bng","SK":"RT Nagar","CIR":"Circle 6","LI":"LIBng@6","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO5@Bng","SK":"RT Nagar","CIR":"Circle 7","LI":"LIBng@7","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO@Bengalorerural","SK":"Devanahalli","CIR":"Devanahalli","LI":"LIDevanahalli@2","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO@Bengalorerural","SK":"Devanahalli","CIR":"Doddaballapur","LI":"LIDodballapur@1","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO@Bengalorerural","SK":"Devanahalli","CIR":"Hoskote","LI":"LIHoskote@3","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC1@Bng","ALC":"ALC@2","LO":"LO@Bengalorerural","SK":"Devanahalli","CIR":"Nelamangala","LI":"LINelamangala@4","IN":"Vyshaka","IP":"8105031911"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO3@Bng","SK":"Marathalli","CIR":"Circle 15","LI":"LIBng@15","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO3@Bng","SK":"Marathalli","CIR":"Circle 29","LI":"LIBng@29","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO3@Bng","SK":"Marathalli","CIR":"Circle 36","LI":"LIBng@36","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO3@Bng","SK":"Marathalli","CIR":"Circle 5","LI":"LIBng@5","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO7@Bng","SK":"Shantinagar","CIR":"Circle 11","LI":"LIBng@11","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO7@Bng","SK":"Shantinagar","CIR":"Circle 13","LI":"LIBng@13","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO7@Bng","SK":"Shantinagar","CIR":"Circle 17","LI":"LIBng@17","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO7@Bng","SK":"Shantinagar","CIR":"Circle 20","LI":"LIBng@20","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO7@Bng","SK":"Shantinagar","CIR":"Circle 22","LI":"LIBng@22","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO7@Bng","SK":"Shantinagar","CIR":"Circle 4","LI":"LIBng@4","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO7@Bng","SK":"Shantinagar","CIR":"Circle 43","LI":"LIBng@43","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO7@Bng","SK":"Shantinagar","CIR":"Circle 9","LI":"LIBng@9","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO8@Bng","SK":"Jakkur","CIR":"Circle 14","LI":"LIBng@14","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO8@Bng","SK":"Jakkur","CIR":"Circle 35","LI":"LIBng@35","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO8@Bng","SK":"Jakkur","CIR":"Circle 44","LI":"LIBng@44","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO8@Bng","SK":"Jakkur","CIR":"Circle 46","LI":"LIBng@46","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO@Kolar","SK":"Kolar","CIR":"Bangarpet","LI":"LIBangarpet@2","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO@Kolar","SK":"Kolar","CIR":"KGF","LI":"LIKgf@3","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO@Kolar","SK":"Kolar","CIR":"Kolar","LI":"LIKolar@1","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO@Kolar","SK":"Kolar","CIR":"Malur","LI":"LIMalur@4","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@3","LO":"LO@Kolar","SK":"Kolar","CIR":"Mulbagal","LI":"LIMulbagal@5","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO4@Bng","SK":"HBR Layout","CIR":"Circle 19","LI":"LIBng@19","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO4@Bng","SK":"HBR Layout","CIR":"Circle 21","LI":"LIBng@21","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO4@Bng","SK":"HBR Layout","CIR":"Circle 23","LI":"LIBng@23","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO4@Bng","SK":"HBR Layout","CIR":"Circle 32","LI":"LIBng@32","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO4@Bng","SK":"HBR Layout","CIR":"Circle 37","LI":"LIBng@37","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO4@Bng","SK":"HBR Layout","CIR":"Circle 41","LI":"LIBng@41","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO4@Bng","SK":"HBR Layout","CIR":"Circle 42","LI":"LIBng@42","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO4@Bng","SK":"HBR Layout","CIR":"Circle 8","LI":"LIBng@8","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO6@Bng","SK":"Chandapura","CIR":"Anekal","LI":"LI@Anekal","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO6@Bng","SK":"Chandapura","CIR":"Circle 18","LI":"LIBng@18","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO6@Bng","SK":"Chandapura","CIR":"Circle 38","LI":"LIBng@38","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO@Chikkaballapur","SK":"Chikkaballapur","CIR":"Bagepally","LI":"LIBagepally@5","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO@Chikkaballapur","SK":"Chikkaballapur","CIR":"Chikballapur","LI":"LIChikballapur@1","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO@Chikkaballapur","SK":"Chikkaballapur","CIR":"Chintamani","LI":"LIChintamani@2","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO@Chikkaballapur","SK":"Chikkaballapur","CIR":"Gauribidanur","LI":"LIGauribidanur@4","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC2@Bng","ALC":"ALC@4","LO":"LO@Chikkaballapur","SK":"Chikkaballapur","CIR":"Sidlaghatta","LI":"LISidlaghatta@3","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO1@Belgaum","SK":"Belagavi1","CIR":"Athani","LI":"LIAthani@8","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO1@Belgaum","SK":"Belagavi1","CIR":"Belgaum 1","LI":"LIBelgaum@1","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO1@Belgaum","SK":"Belagavi1","CIR":"Belgaum 2","LI":"LIBelgaum@2","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO1@Belgaum","SK":"Belagavi1","CIR":"Chikkodi","LI":"LIChikkodi@6","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO1@Belgaum","SK":"Belagavi1","CIR":"Gokak","LI":"LIGokak@5","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO1@Belgaum","SK":"Belagavi1","CIR":"Hukkeri","LI":"LIHukkeri@9","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO1@Belgaum","SK":"Belagavi1","CIR":"Nippani","LI":"LINippani@7","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO1@Belgaum","SK":"Belagavi1","CIR":"Raibag","LI":"LIRaibag@10","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO2@Belgaum","SK":"Belagavi 2","CIR":"Bailhongal","LI":"LIBailhongal@11","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO2@Belgaum","SK":"Belagavi 2","CIR":"Belgaum 3","LI":"LIBelgaum@3","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO2@Belgaum","SK":"Belagavi 2","CIR":"Belgaum 4","LI":"LIBelgaum@4","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO2@Belgaum","SK":"Belagavi 2","CIR":"Ramdurga","LI":"LIRamdurga@13","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO2@Belgaum","SK":"Belagavi 2","CIR":"Saundatti","LI":"LISaundatti@12","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Bagalkot","SK":"Bagalkote","CIR":"Badami","LI":"LIBadami@4","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Bagalkot","SK":"Bagalkote","CIR":"Bagalkote","LI":"LIBagalkote@1","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Bagalkot","SK":"Bagalkote","CIR":"Jamkandi","LI":"LIJamkandi@2","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Bagalkot","SK":"Bagalkote","CIR":"Mudhol","LI":"LIMudhol@5","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Bagalkot","SK":"Bagalkote","CIR":"Hungund","LI":"LIhungund@3","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Vijayapura","SK":"Vijayapura","CIR":"Bagavadi","LI":"LIBagavadi@6","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Vijayapura","SK":"Vijayapura","CIR":"Bijapur 1","LI":"LIBijapur@1","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Vijayapura","SK":"Vijayapura","CIR":"Bijapur 2","LI":"LIBijapur@2","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Vijayapura","SK":"Vijayapura","CIR":"Indi","LI":"LIIndi@4","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Vijayapura","SK":"Vijayapura","CIR":"Muddebihala","LI":"LIMuddebihala@5","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Belgaum","ALC":"ALC@Belgaum","LO":"LO@Vijayapura","SK":"Vijayapura","CIR":"Sindagi","LI":"LISindagi@3","IN":"Aravind","IP":"7022988109"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Chikkamagalur","SK":"Chikkamagalur","CIR":"Chikmagalur 1","LI":"LIChikmagalur@1","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Chikkamagalur","SK":"Chikkamagalur","CIR":"Chikmagalur 2","LI":"LIChikmagalur@2","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Chikkamagalur","SK":"Chikkamagalur","CIR":"Kadur","LI":"LIKadur@6","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Chikkamagalur","SK":"Chikkamagalur","CIR":"Koppa","LI":"LIKoppa@5","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Chikkamagalur","SK":"Chikkamagalur","CIR":"Mudigere","LI":"LIMudigere@4","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Chikkamagalur","SK":"Chikkamagalur","CIR":"Tarikere","LI":"LITarikere@3","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Hassan","SK":"Hassan","CIR":"Alur","LI":"LIAlur@4","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Hassan","SK":"Hassan","CIR":"Arkalgud","LI":"LIArkalgud@8","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Hassan","SK":"Hassan","CIR":"Arsikere","LI":"LIArsikere@5","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Hassan","SK":"Hassan","CIR":"Belur","LI":"LIBelur@2","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Hassan","SK":"Hassan","CIR":"Channarayapatna","LI":"LIChannarayapatna@7","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Hassan","SK":"Hassan","CIR":"Hassan","LI":"LIHassan@1","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Hassan","SK":"Hassan","CIR":"Holenarsipura","LI":"LIHolenarsipura@6","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Hassan","SK":"Hassan","CIR":"Sakleshpur","LI":"LISakleshpur@3","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Bhadravati","LI":"LIBhadravati@3","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Bhadravati","LI":"LIBhadravati@4","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Hosanagar","LI":"LIHosanagar@9","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Sagar","LI":"LISagar@5","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Shikaripura","LI":"LIShikaripura@6","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Shimoga","LI":"LIShimoga@1","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Shimoga","LI":"LIShimoga@2","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Soraba","LI":"LISoraba@8","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Chikkmagalur","LO":"LO@Shimoga","SK":"Shivamogga","CIR":"Tirthahalli","LI":"LITirthahalli@7","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Ballary","SK":"Ballary","CIR":"Bellary 1","LI":"LIBellary@1","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Ballary","SK":"Ballary","CIR":"Bellary 2","LI":"LIBellary@2","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Ballary","SK":"Ballary","CIR":"Sandur","LI":"LISandur@3","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Ballary","SK":"Ballary","CIR":"Siruguppa","LI":"LISiruguppa@4","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Chitradurga","SK":"Chitradurga","CIR":"Challakere","LI":"LIChallakere@2","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Chitradurga","SK":"Chitradurga","CIR":"Chitradurga","LI":"LIChitradurga@1","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Chitradurga","SK":"Chitradurga","CIR":"Hiriyur","LI":"LIHiriyur@3","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Chitradurga","SK":"Chitradurga","CIR":"Hosadurga","LI":"LIHosadurga@4","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Davanagere","SK":"Davanagere","CIR":"Channagiri","LI":"LIChannagiri@5","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Davanagere","SK":"Davanagere","CIR":"Davanagere 1","LI":"LIDavanagere@1","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Davanagere","SK":"Davanagere","CIR":"Davanagere 2","LI":"LIDavanagere@2","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Davanagere","SK":"Davanagere","CIR":"Davanagere 3","LI":"LIDavanagere@3","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Davanagere","SK":"Davanagere","CIR":"Harihara","LI":"LIHarihara@4","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Davanagere","SK":"Davanagere","CIR":"Honnali","LI":"LIHonnali@7","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Davanagere","SK":"Davanagere","CIR":"Jagalur","LI":"LIJagalur@6","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Vijayanagar","SK":"Vijaynagar","CIR":"Hagaribommanahalli","LI":"LIHagaribommanahalli@3","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Vijayanagar","SK":"Vijaynagar","CIR":"Harappanahalli","LI":"LIHarappanahalli@6","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Vijayanagar","SK":"Vijaynagar","CIR":"Hospet 1","LI":"LIHospet@1","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Vijayanagar","SK":"Vijaynagar","CIR":"Hospet 2","LI":"LIHospet@2","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Vijayanagar","SK":"Vijaynagar","CIR":"Huvinhadagali","LI":"LIHuvinhadagali@4","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Davanagere","LO":"LO@Vijayanagar","SK":"Vijaynagar","CIR":"Kudligi","LI":"LIKudligi@5","IN":"Rajeshwari","IP":"7795722065"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Bidar","SK":"Bidar","CIR":"Aurad","LI":"LIAurad@4","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Bidar","SK":"Bidar","CIR":"Basavakalyana","LI":"LIBasavakalyana@5","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Bidar","SK":"Bidar","CIR":"Bhalki","LI":"LIBhalki@2","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Bidar","SK":"Bidar","CIR":"Bidar","LI":"LIBidar@1","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Bidar","SK":"Bidar","CIR":"Humnabad","LI":"LIHumnabad@3","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Gulbarga","SK":"Kalburgi","CIR":"Chitapur","LI":"LIChiththapur@5","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Gulbarga","SK":"Kalburgi","CIR":"Gulbarga 1","LI":"LIGulbarga@1","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Gulbarga","SK":"Kalburgi","CIR":"Gulbarga 2","LI":"LIGulbarga@2","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Gulbarga","SK":"Kalburgi","CIR":"Gulbarga 3","LI":"LIGulbarga@3","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Gulbarga","SK":"Kalburgi","CIR":"Sedam","LI":"LISedam@4","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Koppal","SK":"Koppal","CIR":"Gangavati","LI":"LIGangavati@3","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Koppal","SK":"Koppal","CIR":"Koppal","LI":"LIKoppal@1","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Koppal","SK":"Koppal","CIR":"Kushtagi","LI":"LIKushtagi@2","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Raichur","SK":"Raichur","CIR":"Lingsugur","LI":"LILingsugur@5","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Raichur","SK":"Raichur","CIR":"Manvi","LI":"LIManvi@4","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Raichur","SK":"Raichur","CIR":"Raichur 1","LI":"LIRaichur@1","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Raichur","SK":"Raichur","CIR":"Raichur 2","LI":"LIRaichur@2","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Raichur","SK":"Raichur","CIR":"Sindhanur","LI":"LISindhanur@3","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Yadgiri","SK":"Yadgiri","CIR":"Shahapur","LI":"LIShahapur@3","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Yadgiri","SK":"Yadgiri","CIR":"Shorapur","LI":"LIShorapur@2","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Kalburgi","ALC":"ALC@Gulbarga","LO":"LO@Yadgiri","SK":"Yadgiri","CIR":"Yadgir","LI":"LIYadgir@1","IN":"Hisam Kolnadu","IP":"9686403012"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO1@Hubli","SK":"Hubli","CIR":"Dharwad 1","LI":"LIDharwad@5","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO1@Hubli","SK":"Hubli","CIR":"Hubli 1","LI":"LIHubli@1","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO1@Hubli","SK":"Hubli","CIR":"Hubli 4","LI":"LIHubli@4","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO2@Hubli","SK":"Dharwad","CIR":"Dharwad 2","LI":"LIDharwad@6","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO2@Hubli","SK":"Dharwad","CIR":"Hubli 2","LI":"LIHubli@2","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO2@Hubli","SK":"Dharwad","CIR":"Hubli 3","LI":"LIHubli@3","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO2@Hubli","SK":"Dharwad","CIR":"Kalghatgi","LI":"LIKalghatgi@7","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Gadag","SK":"Gadag","CIR":"Gadag 1","LI":"LIGadag@1","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Gadag","SK":"Gadag","CIR":"Gadag 2","LI":"LIGadag@2","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Gadag","SK":"Gadag","CIR":"Mundargi","LI":"LIMundargi@4","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Gadag","SK":"Gadag","CIR":"Naragund","LI":"LINaragund@3","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Gadag","SK":"Gadag","CIR":"Rona","LI":"LIRona@6","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Gadag","SK":"Gadag","CIR":"Shitahatti","LI":"LIShitahatti@5","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Haveri","SK":"Haveri","CIR":"Byadgi","LI":"LIByadgi@3","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Haveri","SK":"Haveri","CIR":"Haveri","LI":"LIHaveri@1","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Haveri","SK":"Haveri","CIR":"Ranibennur","LI":"LIRanibennur@2","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Haveri","SK":"Haveri","CIR":"Savanur","LI":"LISavanur@4","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Uttarakannada","SK":"Kumta","CIR":"Ankola","LI":"LIAnkola@2","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Uttarakannada","SK":"Kumta","CIR":"Bhatkal","LI":"LIBhatkal@5","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Uttarakannada","SK":"Kumta","CIR":"Honnavar","LI":"LIHonnavar@4","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Uttarakannada","SK":"Kumta","CIR":"Karwar","LI":"LIKarwar@1","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Uttarakannada","SK":"Kumta","CIR":"Kumta","LI":"LIKumta@3","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Yellapura","SK":"Yellapura","CIR":"Dandeli","LI":"LIDandeli@3","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Yellapura","SK":"Yellapura","CIR":"Haliyal","LI":"LIHaliyal@2","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Yellapura","SK":"Yellapura","CIR":"Mundgod","LI":"LIMundgod@4","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Yellapura","SK":"Yellapura","CIR":"Siddapura","LI":"LISiddapura@6","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Yellapura","SK":"Yellapura","CIR":"Sirsi","LI":"LISirsi@5","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Belgaum","ALC":"ALC@Hubli","LO":"LO@Yellapura","SK":"Yellapura","CIR":"Yellapura","LI":"LIYellapura@1","IN":"Mallikarjun","IP":"8792293306"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO1@Mangalore","SK":"Mangalore1","CIR":"Belthangadi","LI":"LIBelthangadi@5","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO1@Mangalore","SK":"Mangalore1","CIR":"Mangalore 3","LI":"LIMangalore@3","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO1@Mangalore","SK":"Mangalore1","CIR":"Mangalore 4","LI":"LIMangalore@4","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO2@Mangalore","SK":"Mangalore2","CIR":"Bantwala","LI":"LIBantwala@7","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO2@Mangalore","SK":"Mangalore2","CIR":"Mangalore 1","LI":"LIMangalore@1","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO2@Mangalore","SK":"Mangalore2","CIR":"Mangalore 2","LI":"LIMangalore@2","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO2@Mangalore","SK":"Mangalore2","CIR":"Puttur","LI":"LIPuttur@6","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO@Madikeri","SK":"Madikeri","CIR":"Madikeri","LI":"LIMadikeri@1","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO@Madikeri","SK":"Madikeri","CIR":"Somvarpet","LI":"LISomvarpet@2","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO@Madikeri","SK":"Madikeri","CIR":"Virajpet","LI":"LIVirajpet@3","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO@Udupi","SK":"Udupi","CIR":"Karkal","LI":"LIKarkal@4","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO@Udupi","SK":"Udupi","CIR":"Kundapura","LI":"LIKundapura@3","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO@Udupi","SK":"Udupi","CIR":"Udupi 1","LI":"LIUdupi@1","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC@Hassan","ALC":"ALC@Mangalore","LO":"LO@Udupi","SK":"Udupi","CIR":"Udupi 2","LI":"LIUdupi@2","IN":"Ganesh","IP":"9019307609"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Chamarajnagar","SK":"Chamarajanagara","CIR":"Chamarajnagar","LI":"LIChamarajnagar@1","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Chamarajnagar","SK":"Chamarajanagara","CIR":"Gundlupet","LI":"LIGundlupet@3","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Chamarajnagar","SK":"Chamarajanagara","CIR":"Kollegal","LI":"LIKollegal@2","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mandya","SK":"Mandya","CIR":"KR Pete","LI":"LIKRPete@8","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mandya","SK":"Mandya","CIR":"Maddur","LI":"LIMaddur@7","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mandya","SK":"Mandya","CIR":"Malavalli","LI":"LIMalavalli@5","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mandya","SK":"Mandya","CIR":"Mandya 1","LI":"LIMandya@1","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mandya","SK":"Mandya","CIR":"Mandya 2","LI":"LIMandya@2","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mandya","SK":"Mandya","CIR":"Nagamangala","LI":"LINagamangala@4","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mandya","SK":"Mandya","CIR":"Pandavpur","LI":"LIPandavpur@6","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mandya","SK":"Mandya","CIR":"Srirangpatna","LI":"LISrirangpatna@3","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"H D Kote","LI":"LIHDkote@10","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"Hunsur","LI":"LIHunsur@6","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"K R nagar","LI":"LIKRnagar@7","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"Mysore 1","LI":"LIMysore@1","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"Mysore 2","LI":"LIMysore@2","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"Mysore 3","LI":"LIMysore@3","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"Mysore 4","LI":"LIMysore@4","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"Nanjangud","LI":"LINanjangud@5","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"Piriyapatna","LI":"LIPiriyapatna@9","IN":"Meghana","IP":"7204273258"},{"DLC":"DLC1@Bng","ALC":"ALC@Mysore","LO":"LO@Mysore","SK":"Mysore","CIR":"T Narsipura","LI":"LITNarsipura@8","IN":"Meghana","IP":"7204273258"}];
+
+let DATA = [];
+
+// Boot: load embedded data immediately
+(function init() {
+  DATA = EMBEDDED;
+  refreshStats();
+  buildChips();
+  showEmpty('Ready! Start searching above.');
+})();
+
+// ── OPTIONAL FILE OVERRIDE ──
+const uw = document.getElementById('uw');
+uw.addEventListener('dragover',  e=>{e.preventDefault();uw.style.borderColor='var(--blue)';});
+uw.addEventListener('dragleave', ()=>{uw.style.borderColor='';});
+uw.addEventListener('drop', e=>{
+  e.preventDefault();uw.style.borderColor='';
+  if(e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+});
+
+function loadFile(file){
+  if(!file) return;
+  document.getElementById('ds-meta').textContent = 'Loading…';
+  const fr=new FileReader();
+  fr.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+      DATA=parseRows(raw);
+      refreshStats();
+      buildChips();
+      document.getElementById('ds-meta').textContent=`${DATA.length} rows · ${file.name}`;
+      showEmpty('New file loaded! Start searching above.');
+    }catch(err){
+      document.getElementById('ds-meta').textContent='Error: '+err.message;
+    }
+  };
+  fr.readAsArrayBuffer(file);
+}
+
+const CORRECTIONS={
+  'Cirlce 5':'Circle 5','Cirlce 15':'Circle 15','Cirlce 29':'Circle 29',
+  'Cirlce 36':'Circle 36','Chiththapur':'Chitapur','Devenahalli':'Devanahalli',
+  'Dodballapur':'Doddaballapur','HDkote':'H D Kote'
+};
+
+function parseRows(raw){
+  if(raw.length<2) return [];
+  const out=[];
+  let cDLC='',cALC='',cLO='',cSK='',cCIR='',cINC='';
+  for(let i=1;i<raw.length;i++){
+    const r=raw[i];
+    const dlc=String(r[0]||'').trim();
+    const alc=String(r[1]||'').trim();
+    const lo =String(r[2]||'').trim();
+    const sk =String(r[3]||'').trim();
+    const cir=String(r[4]||'').trim();
+    const li =String(r[5]||'').replace(/\n/g,'').trim();
+    const inc=String(r[6]||'').trim();
+    if(dlc) cDLC=dlc;
+    if(alc) cALC=alc;
+    if(lo)  cLO=lo;
+    if(sk)  cSK=sk;
+    if(cir) cCIR=CORRECTIONS[cir]||cir;
+    if(inc) cINC=inc;
+    if(!li||li.toLowerCase()==='hubli') continue;
+    const parts=cINC.replace(/\\n/g,'\n').split('\n');
+    out.push({DLC:cDLC,ALC:cALC,LO:cLO,SK:cSK,CIR:cCIR,LI:li,
+              IN:(parts[0]||'').trim(),IP:(parts[1]||'').replace(/[()]/g,'').trim()});
+  }
+  return out;
+}
+
+function refreshStats(){
+  const u=k=>new Set(DATA.map(r=>r[k])).size;
+  document.getElementById('sDLC').textContent=u('DLC');
+  document.getElementById('sALC').textContent=u('ALC');
+  document.getElementById('sLO').textContent =u('LO');
+  document.getElementById('sSK').textContent =u('SK');
+  document.getElementById('sCIR').textContent=u('CIR');
+  document.getElementById('sLI').textContent =u('LI');
+}
+
+function buildChips(){
+  document.querySelectorAll('.dc-chip').forEach(c=>c.remove());
+  const wrap=document.getElementById('chips');
+  [...new Set(DATA.map(r=>r.DLC))].filter(Boolean).slice(0,6).forEach(d=>{
+    const c=document.createElement('span');
+    c.className='chip dc-chip';c.textContent=d;
+    c.onclick=()=>{document.getElementById('q').value=d;doSearch();};
+    wrap.appendChild(c);
+  });
+}
+
+const norm=t=>String(t).toLowerCase().replace(/[@\s\-_()]/g,'');
+function search(query){
+  const q=norm(query);if(!q) return [];
+  const seen=new Set();
+  return DATA.filter(r=>{
+    if(seen.has(r)) return false;
+    for(const k of ['DLC','ALC','LO','SK','CIR','LI','IN','IP'])
+      if(norm(r[k]).includes(q)){seen.add(r);return true;}
+    return false;
+  });
+}
+
+function doSearch(){
+  const q=document.getElementById('q').value.trim();
+  if(!q) return;
+  const res=search(q);
+  res.length?showResults(res,q):showNoResult(q);
+}
+function clearQ(){document.getElementById('q').value='';showEmpty('Cleared. Enter a query to search.');}
+function doAll(){showResults(DATA,'');}
+function doStats(){document.getElementById('res').innerHTML=buildStatsHTML();}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+
+function showEmpty(m){document.getElementById('res').innerHTML=`<div class="es"><div class="ei">🗂️</div><p>${m}</p></div>`;}
+function showNoResult(q){
+  document.getElementById('res').innerHTML=
+    `<div class="nr"><div class="ni">🔍</div><p>No match for <strong style="color:var(--blue)">"${x(q)}"</strong><br/>Try a city, circle, Seva Kendra, incharge name or phone.</p></div>`;
+}
+const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const hl=(t,q)=>q?x(t).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`):x(t);
+
+function group(rows){
+  const m={};
+  for(const r of rows){
+    if(!m[r.DLC]) m[r.DLC]={alcs:{}};
+    const A=m[r.DLC].alcs;
+    if(!A[r.ALC]) A[r.ALC]={IN:r.IN,IP:r.IP,los:{}};
+    const L=A[r.ALC].los;
+    if(!L[r.LO]) L[r.LO]={SK:r.SK,lis:[]};
+    if(!L[r.LO].lis.find(l=>l.LI===r.LI))
+      L[r.LO].lis.push({LI:r.LI,CIR:r.CIR});
+  }
+  return m;
+}
+
+function showResults(rows,q){
+  const uLI=[...new Set(rows.map(r=>r.LI))];
+  const mode=uLI.length<=5?'detail':'hier';
+  document.getElementById('res').innerHTML=meta(uLI.length,mode,q)+(mode==='detail'?detailView(rows,q):hierView(rows,q));
+}
+function switchView(mode,q){
+  const rows=q?search(q):DATA;if(!rows.length) return;
+  const uLI=[...new Set(rows.map(r=>r.LI))];
+  document.getElementById('res').innerHTML=meta(uLI.length,mode,q)+(mode==='hier'?hierView(rows,q):detailView(rows,q));
+}
+function meta(n,mode,q){
+  return `<div class="rm">
+    <span class="rc">Found <strong>${n}</strong> LI${n!==1?'s':''}</span>
+    <div class="vt">
+      <button class="vb ${mode==='hier'?'on':''}" onclick="switchView('hier','${x(q)}')">Hierarchy</button>
+      <button class="vb ${mode==='detail'?'on':''}" onclick="switchView('detail','${x(q)}')">Detail</button>
+    </div></div>`;
+}
+
+function hierView(rows,q){
+  const g=group(rows);let h='',i=0;
+  for(const [dlc,dd] of Object.entries(g)){
+    const id='D'+(i++);
+    h+=`<div class="dc" id="${id}">
+      <div class="dh" onclick="tog('${id}')">
+        <div class="dl"><div class="di">📍</div><span class="dn">${hl(dlc,q)}</span></div>
+        <span class="dv">▶</span>
+      </div>
+      <div class="db">`;
+    for(const [alc,ad] of Object.entries(dd.alcs)){
+      const ip=ad.IN?`<span class="ip">👤 ${hl(ad.IN,q)}${ad.IP?` &nbsp;📞 ${hl(ad.IP,q)}`:''}</span>`:'';
+      h+=`<div class="as"><div class="ah"><span class="ab">ALC</span><span class="an">${hl(alc,q)}</span>${ip}</div>`;
+      for(const [lo,ld] of Object.entries(ad.los)){
+        const sp=ld.SK?`<span class="skp">🏠 ${hl(ld.SK,q)}</span>`:'';
+        h+=`<div class="lr">
+          <div class="lo-top"><span class="lb">LO</span><span class="ln">${hl(lo,q)}</span>${sp}</div>
+          <div class="ll">${ld.lis.map(({LI,CIR})=>`
+            <div class="li-wrap">
+              <span class="lt2" onclick="goLI('${x(LI)}')">${hl(LI,q)}</span>
+              ${CIR?`<span class="cir-lbl">${hl(CIR,q)}</span>`:''}
+            </div>`).join('')}
+          </div></div>`;
+      }
+      h+=`</div>`;
+    }
+    h+=`</div></div>`;
+  }
+  return h;
+}
+
+function detailView(rows,q){
+  return rows.map(r=>`
+    <div class="det">
+      <div class="det-n">${hl(r.LI,q)}</div>
+      <div class="det-b">
+        <div class="det-bd"><span class="l">DLC</span><span class="v">${hl(r.DLC,q)}</span></div>
+        <div class="det-bd"><span class="l">ALC</span><span class="v">${hl(r.ALC,q)}</span></div>
+        <div class="det-bd"><span class="l">LO</span><span class="v">${hl(r.LO,q)}</span></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.38rem">
+        ${r.SK?`<span class="det-sk">🏠 ${hl(r.SK,q)}</span>`:''}
+        ${r.CIR?`<span class="det-cir">◎ ${hl(r.CIR,q)}</span>`:''}
+      </div>
+      ${r.IN?`<div class="det-i"><span>👤</span><span class="n">${hl(r.IN,q)}</span>${r.IP?`<span>📞</span><span class="ph">${hl(r.IP,q)}</span>`:''}</div>`:''}
+    </div>`).join('');
+}
+
+function buildStatsHTML(){
+  const u=k=>new Set(DATA.map(r=>r[k])).size;
+  const row=(ic,lbl,key,col)=>
+    `<div style="background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:.65rem .9rem;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:.76rem;color:var(--mu);font-weight:500">${ic} ${lbl}</span>
+      <span style="font-family:var(--fh);font-size:1.1rem;font-weight:800;color:${col}">${u(key)}</span>
+    </div>`;
+  return `<div><div class="rm"><span class="rc" style="font-size:.8rem;color:var(--tx)"><strong>System Statistics</strong></span></div>
+    <div style="display:grid;gap:.5rem">
+      ${row('📍','Total DLCs','DLC','#2563eb')}
+      ${row('🏢','Total ALCs','ALC','#ea580c')}
+      ${row('📌','Total LOs','LO','#16a34a')}
+      ${row('🏠','Total Seva Kendras','SK','#0d9488')}
+      ${row('◎','Total Circles','CIR','#4f46e5')}
+      ${row('🔵','Total LIs','LI','#1d4ed8')}
+      ${row('👤','Total Incharges','IN','#7c3aed')}
+    </div></div>`;
+}
+
+function tog(id){document.getElementById(id).classList.toggle('open');}
+function goLI(li){document.getElementById('q').value=li;doSearch();}
+</script>
+</body>
+</html>
